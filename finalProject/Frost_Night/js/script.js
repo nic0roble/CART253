@@ -15,6 +15,13 @@ let timer = 0;
 const sunsetStart = 600;
 const nightStart = 1200;
 
+// Until the player clicks the start button
+let gameStarted = false;
+
+// The buttons of the panels 
+const startButton = { x: 350, y: 330, width: 200, height: 50, label: "START" };
+const replayButton = { x: 350, y: 290, width: 200, height: 50, label: "PLAY AGAIN" };
+
 // True when a sunflower freezes
 let gameOver = false;
 
@@ -77,19 +84,27 @@ let stars = [
 ];
 
 function setup() {
-createCanvas(900, 600);
+    createCanvas(900, 600);
 }
 
-
-
+// Shows the start screen until the player clicks the button, then plays the game
 function draw() {
-background("#8ecae6");
-timer = timer + 1;
-let phase = getPhase();
+    if (gameStarted === false) {
+        drawStartScreen();
+    }
+    else {
+        playGame();
+    }
+}
 
-drawSky(phase);
+// Everything that happens while the game is running
+function playGame() {
+    timer = timer + 1;
+    let phase = getPhase();
 
-if (phase === "night") {
+    drawSky(phase);
+
+    if (phase === "night") {
         drawMoon();
 
         for (let star of stars) {
@@ -103,43 +118,38 @@ if (phase === "night") {
     else {
         drawSun();
     }
-    
-drawGround(phase);
 
+    drawGround(phase);
 
-for (let sunflower of sunflowers) {
+    for (let sunflower of sunflowers) {
         updateSunflower(sunflower, phase);
         drawSunflower(sunflower);
     }
 
-drawFarmer(farmer);
-moveFarmer(farmer);
-moveSun(phase);
-moveMoon(phase);
+    drawFarmer(farmer);
+    moveFarmer(farmer);
+    moveSun(phase);
+    moveMoon(phase);
 
-drawInstructions();
+    drawInstructions();
 
-if (timer >= "dawn") {
-gameWon = true;
-}
-
-if (gameOver) {
-drawGameOver();
-noLoop();
-    }
-else if (gameWon) {
-drawWin();
-noLoop();
-}
-
- if (timer >= winTime) {
+    if (timer >= winTime) {
         gameWon = true;
+    }
+
+    if (gameOver) {
+        drawGameOver();
+        noLoop();
+    }
+    else if (gameWon) {
+        drawWin();
+        noLoop();
     }
 }
 
 function drawGround(phase) {
-push();
-noStroke();
+    push();
+    noStroke();
 
     if (phase === "night") {
         fill("#2f4a2a");
@@ -148,9 +158,10 @@ noStroke();
         fill("#6b8f3a");
     }
 
-rect(0, 490, 950, 140);
-pop();
+    rect(0, 490, 950, 140);
+    pop();
 }
+
 //this draws the sun 
 function drawSun() {
     push();
@@ -161,7 +172,7 @@ function drawSun() {
 }
 
 function moveSun(phase) {
-   if (phase === "sunset") {
+    if (phase === "sunset") {
         sun.y = sun.y + 0.8;
     }
 
@@ -181,7 +192,7 @@ function drawMoon() {
 
 // This makes the moon rises during the night and stops at the top
 function moveMoon(phase) {
- if (phase === "night" && moon.y > 100) {
+    if (phase === "night" && moon.y > 100) {
         moon.y = moon.y - 0.8;
     }
 
@@ -189,6 +200,7 @@ function moveMoon(phase) {
         moon.y = moon.y + 0.8;
     }
 }
+
 //this draws my stars
 function drawStar(star) {
     push();
@@ -197,25 +209,26 @@ function drawStar(star) {
     ellipse(star.x, star.y, star.size);
     pop();
 }
-//This is going to phase the day into "day", "sunset", and "night" 
+
+//This is going to phase the day into "day", "sunset", "night" and "dawn"
 function getPhase() {
-  if (timer < sunsetStart) {
-  return "day";
- }
-  else if (timer < nightStart) {
-  return "sunset";
-}
-  else if (timer < dawnStart) {
-  return "night";
-}
- else {
-  return "dawn";
-}
+    if (timer < sunsetStart) {
+        return "day";
+    }
+    else if (timer < nightStart) {
+        return "sunset";
+    }
+    else if (timer < dawnStart) {
+        return "night";
+    }
+    else {
+        return "dawn";
+    }
 }
 
 //this change the color of the sky on the phases
 function drawSky(phase) {
- if (phase === "day") {
+    if (phase === "day") {
         background("#8ecae6");
     }
     else if (phase === "sunset") {
@@ -254,10 +267,8 @@ function drawFarmer(farmer) {
     pop();
 }
 
-
- // Moves the farmer left or right while an arrow key is held down. 
- // He cannot leave the canvas.
- 
+// Moves the farmer left or right while an arrow key is held down. 
+// He cannot leave the canvas.
 function moveFarmer(farmer) {
     if (keyIsDown(LEFT_ARROW)) {
         farmer.x = farmer.x - farmer.speed;
@@ -279,10 +290,9 @@ function moveFarmer(farmer) {
 }
 
 //I draw the sunflowers here
-
 function drawSunflower(sunflower) {
 
-let flowerHeadY = sunflower.y - sunflower.stemHeight;
+    let flowerHeadY = sunflower.y - sunflower.stemHeight;
 
     push();
 
@@ -309,8 +319,7 @@ let flowerHeadY = sunflower.y - sunflower.stemHeight;
 
     pop();
 
-
-// the flower turns icy blue as the frost goes up
+    // the flower turns icy blue as the frost goes up
     fill(160, 210, 255, sunflower.frost * 2);
     noStroke();
     ellipse(sunflower.x, flowerHeadY, sunflower.size * 1.6);
@@ -321,7 +330,7 @@ let flowerHeadY = sunflower.y - sunflower.stemHeight;
         ellipse(sunflower.x, flowerHeadY, sunflower.size * 1.7, sunflower.size * 1.5);
         fill("#b8c4de");
         ellipse(sunflower.x, flowerHeadY + sunflower.size * 0.6, sunflower.size * 0.5, sunflower.size * 0.3);
-    }  
+    }
 }
 
 // Covers the sunflower if the farmer is close enough to it
@@ -334,62 +343,157 @@ function coverSunflower(sunflower, farmer) {
 }
 
 function updateSunflower(sunflower, phase) {
-if (sunflower.coverTimer > 0) {
-// the cover wears out and the frost goes down
-sunflower.coverTimer = sunflower.coverTimer - 1;
+    if (sunflower.coverTimer > 0) {
+        // the cover wears out and the frost goes down
+        sunflower.coverTimer = sunflower.coverTimer - 1;
 
-if (sunflower.frost > 0) {
-    sunflower.frost = sunflower.frost - 0.5;
+        if (sunflower.frost > 0) {
+            sunflower.frost = sunflower.frost - 0.5;
         }
     }
-else if (phase === "night") {
- // the frost goes up
-sunflower.frost = sunflower.frost + sunflower.frostRate;
+    else if (phase === "night") {
+        // the frost goes up
+        sunflower.frost = sunflower.frost + sunflower.frostRate;
 
-if (sunflower.frost >= 100) {
-    gameOver = true;
+        if (sunflower.frost >= 100) {
+            gameOver = true;
         }
     }
-else if (phase === "dawn" && sunflower.frost > 0) {
+    else if (phase === "dawn" && sunflower.frost > 0) {
         sunflower.frost = sunflower.frost - 0.5;
     }
 }
 
-//this is a game over if a sunflower freezes
-function drawGameOver() {
+// Draws a rounded panel to put the texts on
+function drawPanel(x, y, w, h) {
     push();
-    fill("#ff0000");
-    textSize(48);
-    textAlign(CENTER, CENTER);
-    text("A sunflower froze!", 450, 215);
-    textSize(24);
-    text("Press r to play again", 450, 290);
-    pop();
-}
-
-// this is when you win the game and your sunflower didnt froze
-function drawWin() {
-    push();
-    fill("#ffffff");
-    textFont("Olympia");
-    textSize(48);
-    textAlign(CENTER, CENTER);
-    text("You saved the sunflowers!", 450, 215);
-    textFont("Olympia");
-    textSize(24);
-    text("Press r to play again", 450, 290);
+    fill("#fff8e7");
+    stroke("#6b5a4e");
+    strokeWeight(3);
+    rect(x, y, w, h, 20);
     pop();
 }
 
 // This shows the controls at the top left on how to play
 function drawInstructions() {
+    drawPanel(10, 10, 420, 46);
+
     push();
-    fill("#ffffff");
+    fill("#6b5a4e");
     textSize(18);
     textFont("Olympia");
     textAlign(LEFT, CENTER);
-    text("Arrow keys: move    C: cover a sunflower", 20, 30);
+    text("Arrow keys: move     C: cover a sunflower", 25, 33);
     pop();
+}
+
+// This is the start screen with its panel and button
+function drawStartScreen() {
+    drawSky("day");
+    drawSun();
+    drawGround("day");
+
+    for (let sunflower of sunflowers) {
+        drawSunflower(sunflower);
+    }
+
+    drawFarmer(farmer);
+
+    drawPanel(250, 130, 400, 270);
+
+    push();
+    fill("#6b5a4e");
+    textFont("Olympia");
+    textAlign(CENTER, CENTER);
+    textSize(44);
+    text("Frost Night", 450, 185);
+    textSize(18);
+    text("The frost is coming tonight.", 450, 240);
+    text("Cover the sunflowers before they freeze!", 450, 268);
+    text("Arrow keys: move     C: cover", 450, 305);
+    pop();
+
+    drawButton(startButton);
+}
+
+//this is a game over if a sunflower freezes
+function drawGameOver() {
+    drawPanel(250, 170, 400, 230);
+
+    push();
+    fill("#6b5a4e");
+    textFont("Olympia");
+    textAlign(CENTER, CENTER);
+    textSize(34);
+    text("A sunflower froze!", 450, 225);
+    textSize(18);
+    text("The frost won this time.", 450, 262);
+    textSize(16);
+    text("or press R", 450, 372);
+    pop();
+
+    drawButton(replayButton);
+}
+
+// this is when you win the game and your sunflowers didnt freeze
+function drawWin() {
+    drawPanel(220, 170, 460, 230);
+
+    push();
+    fill("#6b5a4e");
+    textFont("Olympia");
+    textAlign(CENTER, CENTER);
+    textSize(34);
+    text("You saved the sunflowers!", 450, 225);
+    textSize(18);
+    text("Morning has come.", 450, 262);
+    textSize(16);
+    text("or press R", 450, 372);
+    pop();
+
+    drawButton(replayButton);
+}
+
+// Draws the button for the game and it gets kind of darker when the mouse is over it
+function drawButton(button) {
+    push();
+    stroke("#6b5a4e");
+    strokeWeight(3);
+
+    if (isMouseOver(button)) {
+        fill("#c4ffb8");
+    }
+    else {
+        fill("#e0ffd1");
+    }
+
+    rect(button.x, button.y, button.width, button.height, 15);
+
+    noStroke();
+    fill("#6b5a4e");
+    textFont("Olympia");
+    textSize(24);
+    textAlign(CENTER, CENTER);
+    text(button.label, button.x + button.width / 2, button.y + button.height / 2);
+    pop();
+}
+
+// Returns true if the mouse is on top of the button, and false otherwise
+function isMouseOver(button) {
+    return (mouseX > button.x &&
+        mouseX < button.x + button.width &&
+        mouseY > button.y &&
+        mouseY < button.y + button.height);
+}
+
+// Starts or restarts the game when a button is clicked
+function mousePressed() {
+    if (gameStarted === false && isMouseOver(startButton)) {
+        gameStarted = true;
+    }
+    else if ((gameOver || gameWon) && isMouseOver(replayButton)) {
+        restartGame();
+    }
 }
 
 // This runs once every time the key "c" is pressed and the key "r"

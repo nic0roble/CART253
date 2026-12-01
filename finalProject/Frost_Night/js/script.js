@@ -60,6 +60,7 @@ const farmer = {
     speed: 5
 };
 
+
 //this is my sunflowers array
 let sunflowers = [
     { x: 130, y: 500, stemHeight: 130, size: 65, coverTimer: 0, frost: 0, frostRate: 0.3 },
@@ -81,6 +82,36 @@ let stars = [
     { x: 150, y: 220, size: 4 },
     { x: 560, y: 240, size: 5 },
     { x: 850, y: 140, size: 4 }
+];
+
+// The array of mountains
+let mountains = [
+    { x: 100, width: 380, height: 220 },
+    { x: 350, width: 420, height: 280 },
+    { x: 620, width: 400, height: 240 },
+    { x: 850, width: 360, height: 200 }
+];
+
+// The array of small flowers on the ground
+let smallFlowers = [
+    { x: 50, y: 530, colour: "#ff9ebb" },
+    { x: 140, y: 575, colour: "#ffffff" },
+    { x: 220, y: 520, colour: "#c7a8f5" },
+    { x: 330, y: 580, colour: "#ff9ebb" },
+    { x: 400, y: 525, colour: "#ffffff" },
+    { x: 520, y: 585, colour: "#c7a8f5" },
+    { x: 600, y: 530, colour: "#ff9ebb" },
+    { x: 700, y: 575, colour: "#ffffff" },
+    { x: 790, y: 525, colour: "#c7a8f5" },
+    { x: 860, y: 580, colour: "#ff9ebb" }
+];
+
+// The array of grass on the ground
+let grass = [
+    { x: 30, y: 560 }, { x: 95, y: 520 }, { x: 180, y: 590 },
+    { x: 265, y: 550 }, { x: 360, y: 530 }, { x: 450, y: 590 },
+    { x: 560, y: 545 }, { x: 650, y: 590 }, { x: 740, y: 540 },
+    { x: 820, y: 560 }, { x: 880, y: 525 }, { x: 480, y: 515 }
 ];
 
 function setup() {
@@ -118,8 +149,9 @@ function playGame() {
     else {
         drawSun();
     }
-
-    drawGround(phase);
+drawMountains(phase);
+drawGround(phase);
+drawGroundDetails(phase);
 
     for (let sunflower of sunflowers) {
         updateSunflower(sunflower, phase);
@@ -364,11 +396,81 @@ function updateSunflower(sunflower, phase) {
     }
 }
 
+// Here i draw the mountains behind the ground and i try to change the color with the phase
+function drawMountains(phase) {
+    push();
+    noStroke();
+
+    if (phase === "day") {
+        fill("#9bb1c7");
+    }
+    else if (phase === "sunset") {
+        fill("#b87d6a");
+    }
+    else if (phase === "night") {
+        fill("#14264a");
+    }
+    else {
+        fill("#c9a08b");
+    }
+
+    for (let mountain of mountains) {
+        triangle(mountain.x - mountain.width / 2, 580, mountain.x, 480 - mountain.height, mountain.x + mountain.width / 2, 580);
+    }
+
+    pop();
+}
+
+// Here i draw the grass and the small flowers on the ground as decoration
+function drawGroundDetails(phase) {
+    push();
+
+    // This is my Grass 
+    strokeWeight(3);
+
+    if (phase === "night") {
+        stroke("#233a20");
+    }
+    else {
+        stroke("#4a6b27");
+    }
+
+    for (let tuft of grass) {
+        line(tuft.x, tuft.y, tuft.x - 5, tuft.y - 12);
+        line(tuft.x, tuft.y, tuft.x, tuft.y - 15);
+        line(tuft.x, tuft.y, tuft.x + 5, tuft.y - 12);
+    }
+
+    // Small flowers on the ground
+    for (let flower of smallFlowers) {
+        drawSmallFlower(flower);
+    }
+
+    pop();
+}
+
+// Draws one small flower: stem, petals and center
+function drawSmallFlower(flower) {
+    stroke("#3f7d3a");
+    strokeWeight(2);
+    line(flower.x, flower.y, flower.x, flower.y - 16);
+
+    noStroke();
+    fill(flower.colour);
+    ellipse(flower.x - 5, flower.y - 18, 8);
+    ellipse(flower.x + 5, flower.y - 18, 8);
+    ellipse(flower.x, flower.y - 23, 8);
+    ellipse(flower.x, flower.y - 13, 8);
+
+    fill("#ffd166");
+    ellipse(flower.x, flower.y - 18, 6);
+}
+
 // Draws a rounded panel to put the texts on
 function drawPanel(x, y, w, h) {
     push();
     fill("#fff8e7");
-    stroke("#6b5a4e");
+    stroke("#514238");
     strokeWeight(3);
     rect(x, y, w, h, 20);
     pop();
@@ -377,7 +479,6 @@ function drawPanel(x, y, w, h) {
 // This shows the controls at the top left on how to play
 function drawInstructions() {
     drawPanel(10, 10, 420, 46);
-
     push();
     fill("#6b5a4e");
     textSize(18);
@@ -389,6 +490,11 @@ function drawInstructions() {
 
 // This is the start screen with its panel and button
 function drawStartScreen() {
+
+     drawMountains("day");
+    drawGround("day");
+    drawGroundDetails("day");
+
     drawSky("day");
     drawSun();
     drawGround("day");
@@ -454,7 +560,7 @@ function drawWin() {
     drawButton(replayButton);
 }
 
-// Draws the button for the game and it gets kind of darker when the mouse is over it
+// Draws the button for the game and it gets kind of lighter when the mouse is over it
 function drawButton(button) {
     push();
     stroke("#6b5a4e");

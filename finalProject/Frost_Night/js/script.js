@@ -57,9 +57,33 @@ const farmer = {
     y: 570,
     width: 50,
     height: 90,
-    speed: 5
+    speed: 5,
+    isMoving: false
 };
 
+// The images of my farmer walking and blinking
+let walkImage;
+let blinkImage;
+
+// Walk animation
+const walkAnimation = {
+    frameWidth: 100,
+    frameHeight: 160,
+    sequence: [0, 1, 0, 2],
+    currentStep: 0,
+    counter: 0,
+    frameTime: 8
+};
+
+// Blink animation
+const blinkAnimation = {
+    frameWidth: 40,
+    frameHeight: 16,
+    sequence: [0, 0, 0, 0, 0, 0, 0, 1, 2, 1],
+    currentStep: 0,
+    counter: 0,
+    frameTime: 12
+};
 
 //this is my sunflowers array
 let sunflowers = [
@@ -114,8 +138,12 @@ let grass = [
     { x: 820, y: 560 }, { x: 880, y: 525 }, { x: 480, y: 515 }
 ];
 
-function setup() {
+// Creates the canvas and loads the images of the farmer
+async function setup() {
     createCanvas(900, 600);
+
+    walkImage = await loadImage("assets/images/farmer-walk.png");
+    blinkImage = await loadImage("assets/images/farmer-blink.png");
 }
 
 // Shows the start screen until the player clicks the button, then plays the game
@@ -149,9 +177,10 @@ function playGame() {
     else {
         drawSun();
     }
-drawMountains(phase);
-drawGround(phase);
-drawGroundDetails(phase);
+
+    drawMountains(phase);
+    drawGround(phase);
+    drawGroundDetails(phase);
 
     for (let sunflower of sunflowers) {
         updateSunflower(sunflower, phase);
@@ -276,25 +305,53 @@ function drawSky(phase) {
 
 // this is the farmer
 function drawFarmer(farmer) {
+    // If the images did not load yet, we do not draw the farmer
+    if (walkImage === undefined || blinkImage === undefined) {
+        return;
+    }
+
     push();
     noStroke();
 
-    // Body
-    fill("#ce2e53");
-    rect(farmer.x - farmer.width / 2, farmer.y - farmer.height, farmer.width, farmer.height * 0.6);
+    if (farmer.isMoving) {
+        updateAnimation(walkAnimation);
+    }
+    else {
+        walkAnimation.currentStep = 0;
+    }
 
-    // Legs
-    fill("#12465f");
-    rect(farmer.x - farmer.width / 2, farmer.y - farmer.height * 0.4, farmer.width, farmer.height * 0.4);
+    updateAnimation(blinkAnimation);
 
-    // Head
-    fill("#cd9371");
-    ellipse(farmer.x, farmer.y - farmer.height - 14, 34);
+    let walkFrame = walkAnimation.sequence[walkAnimation.currentStep];
+    let blinkFrame = blinkAnimation.sequence[blinkAnimation.currentStep];
 
-    // Hat
-    fill("#f9e59a");
-    ellipse(farmer.x, farmer.y - farmer.height - 24, 62, 12);
-    ellipse(farmer.x, farmer.y - farmer.height - 30, 32, 20);
+    let farmerTopY = farmer.y - walkAnimation.frameHeight;
+
+    // The body
+    image(
+        walkImage,
+        farmer.x - walkAnimation.frameWidth / 2,
+        farmerTopY,
+        walkAnimation.frameWidth,
+        walkAnimation.frameHeight,
+        walkFrame * walkAnimation.frameWidth,
+        0,
+        walkAnimation.frameWidth,
+        walkAnimation.frameHeight
+    );
+
+    // The eyes
+    image(
+        blinkImage,
+        farmer.x - blinkAnimation.frameWidth / 2,
+        farmerTopY + 29,
+        blinkAnimation.frameWidth,
+        blinkAnimation.frameHeight,
+        blinkFrame * blinkAnimation.frameWidth,
+        0,
+        blinkAnimation.frameWidth,
+        blinkAnimation.frameHeight
+    );
 
     pop();
 }
@@ -302,12 +359,16 @@ function drawFarmer(farmer) {
 // Moves the farmer left or right while an arrow key is held down. 
 // He cannot leave the canvas.
 function moveFarmer(farmer) {
+    farmer.isMoving = false;
+
     if (keyIsDown(LEFT_ARROW)) {
         farmer.x = farmer.x - farmer.speed;
+        farmer.isMoving = true;
     }
 
     if (keyIsDown(RIGHT_ARROW)) {
         farmer.x = farmer.x + farmer.speed;
+        farmer.isMoving = true;
     }
 
     // Left limit
@@ -393,6 +454,20 @@ function updateSunflower(sunflower, phase) {
     }
     else if (phase === "dawn" && sunflower.frost > 0) {
         sunflower.frost = sunflower.frost - 0.5;
+    }
+}
+
+// Counts frames; every frameTime frames it moves to the next step of the sequence
+function updateAnimation(animation) {
+    animation.counter = animation.counter + 1;
+
+    if (animation.counter >= animation.frameTime) {
+        animation.counter = 0;
+        animation.currentStep = animation.currentStep + 1;
+
+        if (animation.currentStep >= animation.sequence.length) {
+            animation.currentStep = 0;
+        }
     }
 }
 
@@ -490,14 +565,11 @@ function drawInstructions() {
 
 // This is the start screen with its panel and button
 function drawStartScreen() {
-
-     drawMountains("day");
-    drawGround("day");
-    drawGroundDetails("day");
-
     drawSky("day");
     drawSun();
+    drawMountains("day");
     drawGround("day");
+    drawGroundDetails("day");
 
     for (let sunflower of sunflowers) {
         drawSunflower(sunflower);

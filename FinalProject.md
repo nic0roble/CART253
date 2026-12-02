@@ -34,6 +34,8 @@ It took me some time to figure out how to make it work, but I'm really happy wit
 
 ## Project to play and code
 
+![alt text](final_project_image.png)
+
 [View this project online](https://nic0roble.github.io/CART253/finalProject/Frost_Night/)
 
 [view code](https://github.com/nic0roble/CART253/blob/main/finalProject/Frost_Night/js/script.js)

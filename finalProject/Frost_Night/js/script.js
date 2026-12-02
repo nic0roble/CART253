@@ -4,6 +4,7 @@
  *
  * A farmer has to cover the sunflowers before the night frost freezes them.
  * Idea based on "The Last Lovely Day", an example found on OpenProcessing.
+ * The Sprite function is based on the example shown by my professor in class.
  */
 
 "use strict";
@@ -65,25 +66,9 @@ const farmer = {
 let walkImage;
 let blinkImage;
 
-// Walk animation
-const walkAnimation = {
-    frameWidth: 100,
-    frameHeight: 160,
-    sequence: [0, 1, 0, 2],
-    currentStep: 0,
-    counter: 0,
-    frameTime: 8
-};
-
-// Blink animation
-const blinkAnimation = {
-    frameWidth: 40,
-    frameHeight: 16,
-    sequence: [0, 0, 0, 0, 0, 0, 0, 1, 2, 1],
-    currentStep: 0,
-    counter: 0,
-    frameTime: 12
-};
+// The sprites of the farmer (they are created in setup)
+let walkSprite;
+let blinkSprite;
 
 //this is my sunflowers array
 let sunflowers = [
@@ -138,12 +123,16 @@ let grass = [
     { x: 820, y: 560 }, { x: 880, y: 525 }, { x: 480, y: 515 }
 ];
 
-// Creates the canvas and loads the images of the farmer
+// Creates the canvas, loads the images of the farmer and creates his sprites
 async function setup() {
     createCanvas(900, 600);
 
     walkImage = await loadImage("assets/images/farmer-walk.png");
     blinkImage = await loadImage("assets/images/farmer-blink.png");
+
+    // The last two numbers are: how many frames the sheet has and how wide the sheet is
+    walkSprite = new Sprite(walkImage, 0, 0, 3, 300);
+    blinkSprite = new Sprite(blinkImage, 0, 0, 10, 400);
 }
 
 // Shows the start screen until the player clicks the button, then plays the game
@@ -305,55 +294,25 @@ function drawSky(phase) {
 
 // this is the farmer
 function drawFarmer(farmer) {
-    // If the images did not load yet, we do not draw the farmer
-    if (walkImage === undefined || blinkImage === undefined) {
+
+    if (walkSprite === undefined || blinkSprite === undefined) {
         return;
     }
 
-    push();
-    noStroke();
-
-    if (farmer.isMoving) {
-        updateAnimation(walkAnimation);
+    // When the farmer is not walking, he stays on the first frame
+    if (farmer.isMoving === false) {
+        walkSprite.frame = 0;
     }
-    else {
-        walkAnimation.currentStep = 0;
-    }
-
-    updateAnimation(blinkAnimation);
-
-    let walkFrame = walkAnimation.sequence[walkAnimation.currentStep];
-    let blinkFrame = blinkAnimation.sequence[blinkAnimation.currentStep];
-
-    let farmerTopY = farmer.y - walkAnimation.frameHeight;
 
     // The body
-    image(
-        walkImage,
-        farmer.x - walkAnimation.frameWidth / 2,
-        farmerTopY,
-        walkAnimation.frameWidth,
-        walkAnimation.frameHeight,
-        walkFrame * walkAnimation.frameWidth,
-        0,
-        walkAnimation.frameWidth,
-        walkAnimation.frameHeight
-    );
+    walkSprite.x = farmer.x - walkSprite.frameWidth / 2;
+    walkSprite.y = farmer.y - walkSprite.h;
+    walkSprite.draw();
 
-    // The eyes
-    image(
-        blinkImage,
-        farmer.x - blinkAnimation.frameWidth / 2,
-        farmerTopY + 29,
-        blinkAnimation.frameWidth,
-        blinkAnimation.frameHeight,
-        blinkFrame * blinkAnimation.frameWidth,
-        0,
-        blinkAnimation.frameWidth,
-        blinkAnimation.frameHeight
-    );
-
-    pop();
+    // The eyes go on top of the face
+    blinkSprite.x = farmer.x - blinkSprite.frameWidth / 2;
+    blinkSprite.y = farmer.y - walkSprite.h + 29;
+    blinkSprite.draw();
 }
 
 // Moves the farmer left or right while an arrow key is held down. 
@@ -454,20 +413,6 @@ function updateSunflower(sunflower, phase) {
     }
     else if (phase === "dawn" && sunflower.frost > 0) {
         sunflower.frost = sunflower.frost - 0.5;
-    }
-}
-
-// Counts frames; every frameTime frames it moves to the next step of the sequence
-function updateAnimation(animation) {
-    animation.counter = animation.counter + 1;
-
-    if (animation.counter >= animation.frameTime) {
-        animation.counter = 0;
-        animation.currentStep = animation.currentStep + 1;
-
-        if (animation.currentStep >= animation.sequence.length) {
-            animation.currentStep = 0;
-        }
     }
 }
 
@@ -656,7 +601,7 @@ function drawButton(button) {
     pop();
 }
 
-// Returns true if the mouse is on top of the button, and false otherwise
+// When the mouse is on top of the botton it changes 
 function isMouseOver(button) {
     return (mouseX > button.x &&
         mouseX < button.x + button.width &&
@@ -664,7 +609,7 @@ function isMouseOver(button) {
         mouseY < button.y + button.height);
 }
 
-// Starts or restarts the game when a button is clicked
+// This starts or restarts the game when a button is clicked
 function mousePressed() {
     if (gameStarted === false && isMouseOver(startButton)) {
         gameStarted = true;
@@ -702,4 +647,30 @@ function restartGame() {
     }
 
     loop();
+}
+
+/**
+ * Creates a sprite, an animation of my farmer actions.
+ * Based on the Sprite example shown by Sabine.
+ */
+function Sprite(sheet, x, y, numberFrames, sheetWidth) {
+    this.sheet = sheet;
+    this.x = x;
+    this.y = y;
+    this.h = sheet.height;
+    this.frame = 0;
+    this.scale = 1;
+    this.frames = numberFrames;
+    this.sheetWidth = sheetWidth;
+    this.frameWidth = this.sheetWidth / this.frames;
+
+    // Draws the current frame and then moves to the next one
+    this.draw = function () {
+        image(this.sheet, this.x, this.y, this.frameWidth * this.scale, this.h * this.scale, this.frameWidth * floor(this.frame), 0, this.frameWidth, this.h);
+        this.frame += 0.10;
+
+        if (this.frame >= this.frames) {
+            this.frame = 0;
+        }
+    };
 }

@@ -36,7 +36,7 @@ const dawnStart = 2400;
 const winTime = 3000;
 
 // How long a cover lasts on the flowers
-const coverDuration = 420;
+const coverDuration = 120;
 
 // The sun
 const sun = {

@@ -123,14 +123,13 @@ let grass = [
     { x: 820, y: 560 }, { x: 880, y: 525 }, { x: 480, y: 515 }
 ];
 
-// Creates the canvas, loads the images of the farmer and creates his sprites
+
 async function setup() {
     createCanvas(900, 600);
 
     walkImage = await loadImage("assets/images/farmer-walk.png");
     blinkImage = await loadImage("assets/images/farmer-blink.png");
 
-    // The last two numbers are: how many frames the sheet has and how wide the sheet is
     walkSprite = new Sprite(walkImage, 0, 0, 3, 300);
     blinkSprite = new Sprite(blinkImage, 0, 0, 10, 400);
 }
@@ -601,7 +600,7 @@ function drawButton(button) {
     pop();
 }
 
-// When the mouse is on top of the botton it changes 
+// When the mouse is on top of the button it changes 
 function isMouseOver(button) {
     return (mouseX > button.x &&
         mouseX < button.x + button.width &&
